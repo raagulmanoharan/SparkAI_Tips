@@ -1,0 +1,1265 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Cursor Tips & Tricks | UX Team</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=JetBrains+Mono:wght@400;500;600&family=Outfit:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --bg-deep: #0a0a0f;
+            --bg-card: #12121a;
+            --accent-primary: #ff6b35;
+            --accent-secondary: #4ecdc4;
+            --accent-tertiary: #ffe66d;
+            --accent-purple: #a78bfa;
+            --accent-pink: #f472b6;
+            --text-primary: #f5f5f7;
+            --text-secondary: #9898a6;
+            --text-muted: #5a5a6e;
+            --gradient-warm: linear-gradient(135deg, #ff6b35 0%, #f7931e 50%, #ffe66d 100%);
+            --gradient-cool: linear-gradient(135deg, #4ecdc4 0%, #556270 100%);
+            --gradient-purple: linear-gradient(135deg, #a78bfa 0%, #f472b6 100%);
+            --gradient-mesh: radial-gradient(at 40% 20%, rgba(255, 107, 53, 0.15) 0px, transparent 50%),
+                            radial-gradient(at 80% 0%, rgba(78, 205, 196, 0.1) 0px, transparent 50%),
+                            radial-gradient(at 0% 50%, rgba(255, 230, 109, 0.08) 0px, transparent 50%);
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Outfit', sans-serif;
+            background: var(--bg-deep);
+            color: var(--text-primary);
+            overflow: hidden;
+            height: 100vh;
+            width: 100vw;
+        }
+
+        .presentation {
+            position: relative;
+            width: 100%;
+            height: 100%;
+        }
+
+        .slide {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 40px 80px;
+            opacity: 0;
+            visibility: hidden;
+            transform: translateX(100px);
+            transition: all 0.6s cubic-bezier(0.4, 0, 0.2, 1);
+            background: var(--bg-deep);
+            overflow-y: auto;
+        }
+
+        .slide::before {
+            content: '';
+            position: absolute;
+            inset: 0;
+            background: var(--gradient-mesh);
+            pointer-events: none;
+        }
+
+        .slide.active {
+            opacity: 1;
+            visibility: visible;
+            transform: translateX(0);
+        }
+
+        .slide.prev {
+            transform: translateX(-100px);
+            opacity: 0;
+            visibility: hidden;
+        }
+
+        .slide-content {
+            position: relative;
+            z-index: 1;
+            max-width: 1200px;
+            width: 100%;
+        }
+
+        /* Typography */
+        .slide-number {
+            font-family: 'JetBrains Mono', monospace;
+            font-size: 14px;
+            color: var(--text-muted);
+            letter-spacing: 2px;
+            margin-bottom: 20px;
+        }
+
+        h1 {
+            font-family: 'Instrument Serif', serif;
+            font-size: clamp(48px, 8vw, 96px);
+            font-weight: 400;
+            line-height: 1.05;
+            margin-bottom: 24px;
+            background: var(--gradient-warm);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+
+        h2 {
+            font-family: 'Instrument Serif', serif;
+            font-size: clamp(32px, 4.5vw, 56px);
+            font-weight: 400;
+            line-height: 1.15;
+            margin-bottom: 24px;
+        }
+
+        .subtitle {
+            font-size: 18px;
+            color: var(--text-secondary);
+            font-weight: 300;
+            max-width: 700px;
+            line-height: 1.6;
+        }
+
+        /* Feature cards */
+        .feature-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+            gap: 20px;
+            margin-top: 32px;
+        }
+
+        .feature-card {
+            background: var(--bg-card);
+            border: 1px solid rgba(255, 255, 255, 0.05);
+            border-radius: 16px;
+            padding: 28px;
+            transition: all 0.3s ease;
+        }
+
+        .feature-card:hover {
+            border-color: rgba(255, 107, 53, 0.3);
+            transform: translateY(-4px);
+        }
+
+        .feature-icon {
+            width: 44px;
+            height: 44px;
+            border-radius: 12px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 22px;
+            margin-bottom: 16px;
+            background: var(--gradient-warm);
+        }
+
+        .feature-card h3 {
+            font-size: 18px;
+            font-weight: 600;
+            margin-bottom: 10px;
+        }
+
+        .feature-card p {
+            color: var(--text-secondary);
+            font-size: 14px;
+            line-height: 1.6;
+        }
+
+        /* Keyboard shortcuts */
+        .kbd {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            padding: 4px 10px;
+            background: var(--bg-card);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            border-radius: 6px;
+            font-family: 'JetBrains Mono', monospace;
+            font-size: 13px;
+            font-weight: 500;
+            color: var(--accent-tertiary);
+            margin: 0 2px;
+            box-shadow: 0 2px 0 rgba(0, 0, 0, 0.3);
+        }
+
+        /* Code blocks */
+        .code-block {
+            background: #1a1a24;
+            border: 1px solid rgba(255, 255, 255, 0.05);
+            border-radius: 12px;
+            padding: 20px;
+            font-family: 'JetBrains Mono', monospace;
+            font-size: 13px;
+            line-height: 1.7;
+            margin-top: 16px;
+            overflow-x: auto;
+        }
+
+        .code-comment {
+            color: var(--text-muted);
+        }
+
+        .code-keyword {
+            color: var(--accent-primary);
+        }
+
+        .code-string {
+            color: var(--accent-secondary);
+        }
+
+        .code-purple {
+            color: var(--accent-purple);
+        }
+
+        /* Tips list */
+        .tips-list {
+            list-style: none;
+            margin-top: 24px;
+        }
+
+        .tips-list li {
+            display: flex;
+            align-items: flex-start;
+            gap: 16px;
+            padding: 16px 0;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.05);
+        }
+
+        .tips-list li:last-child {
+            border-bottom: none;
+        }
+
+        .tip-number {
+            flex-shrink: 0;
+            width: 32px;
+            height: 32px;
+            border-radius: 50%;
+            background: var(--gradient-warm);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: 600;
+            font-size: 13px;
+            color: var(--bg-deep);
+        }
+
+        .tip-content h4 {
+            font-size: 16px;
+            font-weight: 600;
+            margin-bottom: 6px;
+        }
+
+        .tip-content p {
+            color: var(--text-secondary);
+            font-size: 14px;
+            line-height: 1.5;
+        }
+
+        /* Navigation */
+        .nav {
+            position: fixed;
+            bottom: 30px;
+            right: 40px;
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            z-index: 100;
+        }
+
+        .nav-btn {
+            width: 50px;
+            height: 50px;
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            border-radius: 50%;
+            background: rgba(18, 18, 26, 0.95);
+            backdrop-filter: blur(20px);
+            color: var(--text-primary);
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            transition: all 0.2s ease;
+            font-size: 20px;
+        }
+
+        .nav-btn:hover {
+            background: rgba(255, 107, 53, 0.2);
+            border-color: var(--accent-primary);
+            color: var(--accent-primary);
+        }
+
+        .nav-btn:disabled {
+            opacity: 0.3;
+            cursor: not-allowed;
+        }
+
+        .nav-btn:disabled:hover {
+            background: rgba(18, 18, 26, 0.95);
+            border-color: rgba(255, 255, 255, 0.1);
+            color: var(--text-primary);
+        }
+
+        /* Decorative elements */
+        .floating-shape {
+            position: absolute;
+            border-radius: 50%;
+            filter: blur(80px);
+            opacity: 0.5;
+            pointer-events: none;
+        }
+
+        .shape-1 {
+            width: 400px;
+            height: 400px;
+            background: var(--accent-primary);
+            top: -200px;
+            right: -100px;
+            opacity: 0.1;
+        }
+
+        .shape-2 {
+            width: 300px;
+            height: 300px;
+            background: var(--accent-secondary);
+            bottom: -150px;
+            left: -100px;
+            opacity: 0.08;
+        }
+
+        /* Highlight boxes */
+        .highlight-box {
+            background: linear-gradient(135deg, rgba(255, 107, 53, 0.1) 0%, rgba(78, 205, 196, 0.05) 100%);
+            border-left: 3px solid var(--accent-primary);
+            padding: 20px;
+            border-radius: 0 12px 12px 0;
+            margin: 20px 0;
+        }
+
+        .highlight-box p {
+            color: var(--text-primary);
+            font-size: 15px;
+            line-height: 1.6;
+        }
+
+        .highlight-box.purple {
+            background: linear-gradient(135deg, rgba(167, 139, 250, 0.1) 0%, rgba(244, 114, 182, 0.05) 100%);
+            border-left-color: var(--accent-purple);
+        }
+
+        .highlight-box.teal {
+            background: linear-gradient(135deg, rgba(78, 205, 196, 0.1) 0%, rgba(85, 98, 112, 0.05) 100%);
+            border-left-color: var(--accent-secondary);
+        }
+
+        .highlight-box.yellow {
+            background: linear-gradient(135deg, rgba(255, 230, 109, 0.1) 0%, rgba(247, 147, 30, 0.05) 100%);
+            border-left-color: var(--accent-tertiary);
+        }
+
+        /* Two column layout */
+        .two-col {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 48px;
+            align-items: start;
+        }
+
+        @media (max-width: 900px) {
+            .two-col {
+                grid-template-columns: 1fr;
+                gap: 32px;
+            }
+        }
+
+        /* Tag badges */
+        .tag {
+            display: inline-flex;
+            align-items: center;
+            padding: 5px 12px;
+            background: rgba(78, 205, 196, 0.15);
+            border: 1px solid rgba(78, 205, 196, 0.3);
+            border-radius: 100px;
+            font-size: 12px;
+            font-weight: 500;
+            color: var(--accent-secondary);
+            margin-right: 6px;
+            margin-bottom: 6px;
+        }
+
+        .tag.orange {
+            background: rgba(255, 107, 53, 0.15);
+            border-color: rgba(255, 107, 53, 0.3);
+            color: var(--accent-primary);
+        }
+
+        .tag.yellow {
+            background: rgba(255, 230, 109, 0.15);
+            border-color: rgba(255, 230, 109, 0.3);
+            color: var(--accent-tertiary);
+        }
+
+        .tag.purple {
+            background: rgba(167, 139, 250, 0.15);
+            border-color: rgba(167, 139, 250, 0.3);
+            color: var(--accent-purple);
+        }
+
+        /* Title slide special styling */
+        .title-slide .slide-content {
+            text-align: center;
+            max-width: 900px;
+        }
+
+        .title-slide h1 {
+            font-size: clamp(56px, 10vw, 110px);
+            margin-bottom: 28px;
+        }
+
+        .title-slide .subtitle {
+            margin: 0 auto 40px;
+            font-size: 22px;
+        }
+
+        .title-meta {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 28px;
+            color: var(--text-muted);
+            font-size: 14px;
+        }
+
+        .title-meta span {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        /* Flow diagram */
+        .flow-container {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 12px;
+            margin: 32px 0;
+            flex-wrap: wrap;
+        }
+
+        .flow-step {
+            background: var(--bg-card);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            border-radius: 12px;
+            padding: 16px 24px;
+            text-align: center;
+            min-width: 140px;
+        }
+
+        .flow-step h4 {
+            font-size: 12px;
+            color: var(--text-muted);
+            margin-bottom: 6px;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+        }
+
+        .flow-step p {
+            font-size: 15px;
+            font-weight: 600;
+        }
+
+        .flow-arrow {
+            color: var(--text-muted);
+            font-size: 20px;
+        }
+
+        /* Model personality cards */
+        .model-card {
+            background: var(--bg-card);
+            border-radius: 16px;
+            padding: 24px;
+            border: 1px solid rgba(255, 255, 255, 0.05);
+        }
+
+        .model-card h3 {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            font-size: 18px;
+            margin-bottom: 12px;
+        }
+
+        .model-card h3 .dot {
+            width: 10px;
+            height: 10px;
+            border-radius: 50%;
+        }
+
+        .model-card .quirk {
+            background: rgba(255, 255, 255, 0.03);
+            padding: 12px 16px;
+            border-radius: 8px;
+            margin-top: 12px;
+            font-size: 13px;
+            color: var(--text-secondary);
+            font-style: italic;
+        }
+
+        /* End slide */
+        .end-slide .slide-content {
+            text-align: center;
+        }
+
+        .end-slide h2 {
+            background: var(--gradient-warm);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+
+        /* Prompt box */
+        .prompt-box {
+            background: #1a1a24;
+            border: 1px solid rgba(255, 107, 53, 0.3);
+            border-radius: 12px;
+            padding: 20px;
+            margin: 16px 0;
+        }
+
+        .prompt-box::before {
+            content: '💬 Prompt';
+            display: block;
+            font-size: 11px;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            color: var(--accent-primary);
+            margin-bottom: 10px;
+        }
+
+        .prompt-box p {
+            font-family: 'JetBrains Mono', monospace;
+            font-size: 13px;
+            color: var(--text-primary);
+            line-height: 1.6;
+        }
+
+        /* Warning box */
+        .warning-box {
+            background: rgba(255, 107, 53, 0.08);
+            border: 1px solid rgba(255, 107, 53, 0.2);
+            border-radius: 12px;
+            padding: 16px 20px;
+            margin: 16px 0;
+            display: flex;
+            gap: 12px;
+            align-items: flex-start;
+        }
+
+        .warning-box .icon {
+            font-size: 20px;
+            flex-shrink: 0;
+        }
+
+        .warning-box p {
+            font-size: 14px;
+            color: var(--text-secondary);
+            line-height: 1.5;
+        }
+
+        /* Responsive */
+        @media (max-width: 768px) {
+            .slide {
+                padding: 30px 20px;
+            }
+
+            .nav {
+                right: 20px;
+                bottom: 20px;
+            }
+
+            .flow-container {
+                flex-direction: column;
+            }
+
+            .flow-arrow {
+                transform: rotate(90deg);
+            }
+        }
+
+        /* Chat bubble for examples */
+        .chat-example {
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+            margin: 20px 0;
+        }
+
+        .chat-bubble {
+            max-width: 85%;
+            padding: 14px 18px;
+            border-radius: 16px;
+            font-size: 14px;
+            line-height: 1.5;
+        }
+
+        .chat-bubble.user {
+            background: var(--accent-primary);
+            color: #fff;
+            align-self: flex-end;
+            border-bottom-right-radius: 4px;
+        }
+
+        .chat-bubble.ai {
+            background: var(--bg-card);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            align-self: flex-start;
+            border-bottom-left-radius: 4px;
+        }
+
+        /* Folder tree */
+        .folder-tree {
+            font-family: 'JetBrains Mono', monospace;
+            font-size: 13px;
+            line-height: 1.8;
+            background: #1a1a24;
+            padding: 20px;
+            border-radius: 12px;
+            border: 1px solid rgba(255, 255, 255, 0.05);
+        }
+
+        .folder-tree .folder {
+            color: var(--accent-tertiary);
+        }
+
+        .folder-tree .file {
+            color: var(--text-secondary);
+        }
+    </style>
+</head>
+<body>
+    <div class="presentation">
+        <!-- Slide 1: Title -->
+        <div class="slide active title-slide" data-slide="1">
+            <div class="floating-shape shape-1"></div>
+            <div class="floating-shape shape-2"></div>
+            <div class="slide-content">
+                <div class="slide-number">Spark AI Sessions</div>
+                <h1>Advanced Tips & Tricks</h1>
+                <p class="subtitle">Unlock the full potential of AI-assisted design workflows with these pro-level techniques</p>
+            </div>
+        </div>
+
+        <!-- Slide 2: Multi-Agent Judging -->
+        <div class="slide" data-slide="2">
+            <div class="slide-content">
+                <div class="slide-number">01 / 10</div>
+                <h2>Multi-Agent <span style="color: var(--accent-purple)">Judging</span></h2>
+                <p class="subtitle">Run multiple agents in parallel on the same task. Cursor automatically evaluates and picks the best solution.</p>
+
+                <div class="two-col" style="margin-top: 32px;">
+                    <div>
+                        <!-- Multi-Agent Image -->
+                        <div style="border-radius: 16px; overflow: hidden; border: 1px solid rgba(167, 139, 250, 0.3);">
+                            <img src="Images/multi agent.jpeg" alt="Multi-Agent Judging in Cursor" style="width: 100%; height: auto; display: block;">
+                        </div>
+                        <p style="font-size: 12px; color: var(--text-muted); margin-top: 12px; text-align: center;">Multi-Agent Judging UI in Cursor 2.2</p>
+                    </div>
+                    <div>
+                        <div class="feature-card" style="border-color: rgba(167, 139, 250, 0.3);">
+                            <h3>Why Use Multi-Agent Judging?</h3>
+                            <ul style="list-style: none; margin-top: 16px;">
+                                <li style="padding: 10px 0; color: var(--text-secondary); border-bottom: 1px solid rgba(255,255,255,0.05);">🔀 Different models approach problems differently</li>
+                                <li style="padding: 10px 0; color: var(--text-secondary); border-bottom: 1px solid rgba(255,255,255,0.05);">🏆 Best solution rises to the top automatically</li>
+                                <li style="padding: 10px 0; color: var(--text-secondary); border-bottom: 1px solid rgba(255,255,255,0.05);">📝 Learn from the reasoning behind the selection</li>
+                                <li style="padding: 10px 0; color: var(--text-secondary);">⚡ Parallel execution = faster results</li>
+                            </ul>
+                        </div>
+
+                        <div class="highlight-box purple" style="margin-top: 20px;">
+                            <p>💡 <strong>Pro tip:</strong> Use this for complex tasks where you're unsure of the best approach. Let multiple models compete and learn from the winner!</p>
+                        </div>
+
+                        <p style="font-size: 12px; color: var(--text-muted); margin-top: 16px;">New in Cursor 2.2 · <a href="https://forum.cursor.com/t/cursor-2-2-multi-agent-judging/145826" style="color: var(--accent-purple);" target="_blank">Learn more</a></p>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Slide 3: Debug Mode -->
+        <div class="slide" data-slide="3">
+            <div class="slide-content">
+                <div class="slide-number">02 / 10</div>
+                <h2>Debug Mode: <span style="color: var(--accent-primary)">Fix Bugs Smarter</span></h2>
+                <p class="subtitle">An entirely new agent loop built around runtime information. Precise 2-3 line fixes instead of hundreds of lines of speculative code.</p>
+
+                <div class="two-col" style="margin-top: 28px;">
+                    <div>
+                        <!-- Debug Mode Image -->
+                        <div style="border-radius: 16px; overflow: hidden; border: 1px solid rgba(255, 107, 53, 0.3);">
+                            <img src="Images/debug mode.jpeg" alt="Debug Mode in Cursor" style="width: 100%; height: auto; display: block;">
+                        </div>
+
+                        <p style="font-size: 12px; color: var(--text-muted); margin-top: 12px; text-align: center;">Debug Mode UI in Cursor 2.2 · <a href="https://forum.cursor.com/t/cursor-2-2-debug-mode/145828" style="color: var(--accent-primary);" target="_blank">Learn more</a></p>
+                    </div>
+                    <div>
+                        <h4 style="margin-bottom: 16px; color: var(--accent-secondary);">How Debug Mode Works</h4>
+
+                        <div class="feature-card" style="margin-bottom: 16px; border-color: rgba(78, 205, 196, 0.3);">
+                            <h3>1. Describe the Bug</h3>
+                            <p>Tell the agent what's wrong. It generates multiple hypotheses and instruments your code with logging.</p>
+                        </div>
+
+                        <div class="feature-card" style="margin-bottom: 16px; border-color: rgba(255, 230, 109, 0.3);">
+                            <h3>2. Reproduce the Bug</h3>
+                            <p>Trigger the bug while the agent collects runtime data—variable states, execution paths, timing.</p>
+                        </div>
+
+                        <div class="feature-card" style="border-color: rgba(255, 107, 53, 0.3);">
+                            <h3>3. Verify the Fix</h3>
+                            <p>Test the proposed fix. If it works, agent removes instrumentation. If not, it refines and tries again.</p>
+                        </div>
+
+                        <div class="highlight-box" style="margin-top: 16px;">
+                            <p>🎯 <strong>Result:</strong> Precise, targeted fixes based on actual runtime behavior—not guesswork!</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Slide 4: Avoiding Loops & Hallucinations -->
+        <div class="slide" data-slide="4">
+            <div class="slide-content">
+                <div class="slide-number">03 / 10</div>
+                <h2>Escaping <span style="color: var(--accent-primary)">Loops & Hallucinations</span></h2>
+                <p class="subtitle">When the AI keeps going in circles or making things up, here's how to break free.</p>
+
+                <div class="two-col" style="margin-top: 32px;">
+                    <div>
+                        <ul class="tips-list" style="margin-top: 0;">
+                            <li>
+                                <div class="tip-number">1</div>
+                                <div class="tip-content">
+                                    <h4>Ground with @ References</h4>
+                                    <p>Always attach real files: @Component.tsx @styles.css. This anchors the AI to reality instead of imagination.</p>
+                                </div>
+                            </li>
+                            <li>
+                                <div class="tip-number">2</div>
+                                <div class="tip-content">
+                                    <h4>Use "Stop and Explain" Prompts</h4>
+                                    <p>"Before changing anything, tell me what you think is wrong and wait for my approval."</p>
+                                </div>
+                            </li>
+                            <li>
+                                <div class="tip-number">3</div>
+                                <div class="tip-content">
+                                    <h4>Break the Loop</h4>
+                                    <p>"STOP. You've tried this 3 times. List what you've attempted. What's fundamentally different about approach X?"</p>
+                                </div>
+                            </li>
+                        </ul>
+                    </div>
+                    <div>
+                        <div class="chat-example">
+                            <div class="chat-bubble user">Fix the button styling</div>
+                            <div class="chat-bubble ai">*changes padding*</div>
+                            <div class="chat-bubble user">That broke it, try again</div>
+                            <div class="chat-bubble ai">*changes padding differently*</div>
+                            <div class="chat-bubble ai" style="background: rgba(255, 107, 53, 0.2); border-color: var(--accent-primary);">🔄 Loop detected...</div>
+                        </div>
+
+                        <div class="prompt-box">
+                            <p>"The button should be 48px tall with 16px horizontal padding. Look at @Button.module.css line 12. The current height is 40px. Change ONLY the height property."</p>
+                        </div>
+                        <p style="font-size: 13px; color: var(--text-muted); margin-top: 12px; text-align: center;">↑ Specific = no loops</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Slide 5: Types of Rules -->
+        <div class="slide" data-slide="5">
+            <div class="slide-content">
+                <div class="slide-number">04 / 10</div>
+                <h2>Mastering <span style="color: var(--accent-tertiary)">.cursorrules</span></h2>
+                <p class="subtitle">Beyond basic rules—discover the different types and how to generate them automatically.</p>
+
+                <div class="two-col" style="margin-top: 28px;">
+                    <div>
+                        <h4 style="margin-bottom: 16px; color: var(--accent-tertiary);">📁 Types of Rules</h4>
+                        
+                        <div class="feature-card" style="margin-bottom: 16px;">
+                            <h3>Project Rules (.cursorrules)</h3>
+                            <p>Lives in your repo root. Shared with team via git. Defines component patterns, tokens, conventions.</p>
+                        </div>
+
+                        <div class="feature-card" style="margin-bottom: 16px;">
+                            <h3>User Rules (Settings)</h3>
+                            <p>Your personal preferences. "Always explain before coding" or "Use TypeScript strict mode".</p>
+                        </div>
+
+                        <div class="feature-card">
+                            <h3>Folder Rules (.cursorrules in subfolders)</h3>
+                            <p>Different rules for different areas: /components/, /utils/, /tests/ can each have their own.</p>
+                        </div>
+                    </div>
+                    <div>
+                        <h4 style="margin-bottom: 16px; color: var(--accent-secondary);">🔗 Generate Rules from URLs</h4>
+                        
+                        <!-- Slash command menu mockup -->
+                        <div style="background: #1e1e24; border-radius: 12px; border: 1px solid rgba(255, 255, 255, 0.1); overflow: hidden; margin-bottom: 16px;">
+                            <div style="padding: 8px 0;">
+                                <div style="padding: 10px 16px; display: flex; align-items: center; gap: 12px; color: var(--text-secondary); font-size: 14px;">
+                                    <span>↻</span> Reset context
+                                </div>
+                                <div style="padding: 10px 16px; display: flex; align-items: center; gap: 12px; background: rgba(78, 205, 196, 0.15); color: var(--text-primary); font-size: 14px;">
+                                    <span>📄</span> <strong>Generate Cursor Rules</strong>
+                                </div>
+                                <div style="padding: 10px 16px; display: flex; align-items: center; gap: 12px; color: var(--text-secondary); font-size: 14px;">
+                                    <span>⚙️</span> Disable Iterate on Lints
+                                </div>
+                                <div style="padding: 10px 16px; display: flex; align-items: center; gap: 12px; color: var(--text-secondary); font-size: 14px;">
+                                    <span>📁</span> Add open files to context
+                                </div>
+                            </div>
+                            <div style="border-top: 1px solid rgba(255, 255, 255, 0.05); padding: 12px 16px; display: flex; align-items: center; gap: 8px;">
+                                <span style="color: var(--text-muted);">/</span>
+                                <span style="color: var(--text-muted); font-size: 13px;">Type a command...</span>
+                            </div>
+                        </div>
+
+                        <div class="feature-card" style="border-color: rgba(78, 205, 196, 0.3);">
+                            <h3 style="font-family: 'JetBrains Mono', monospace; color: var(--accent-secondary);">/Generate Cursor Rules</h3>
+                            <p style="margin-top: 8px;">Type <span class="kbd">/</span> in chat to see this command. Paste any URL and Cursor creates rules automatically!</p>
+                            <p style="margin-top: 8px; font-size: 12px; color: var(--text-muted);">Added in Cursor v0.49 · <a href="https://forum.cursor.com/t/cursor-v0-49-generated-rules-new-history-ui-code-review-ui-and-mcp-image-support/79954" style="color: var(--accent-secondary);" target="_blank">Learn more</a></p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Slide 6: Discovering Libraries -->
+        <div class="slide" data-slide="6">
+            <div class="slide-content">
+                <div class="slide-number">05 / 10</div>
+                <h2>Library <span style="color: var(--accent-primary)">Cheat Sheet</span></h2>
+                <p class="subtitle">Common libraries for UX prototypes. Ask Cursor: "Help me set up [library name] for [your use case]"</p>
+
+                <div style="margin-top: 24px; overflow-x: auto;">
+                    <table style="width: 100%; border-collapse: collapse; font-size: 14px;">
+                        <thead>
+                            <tr style="border-bottom: 1px solid rgba(255, 255, 255, 0.1);">
+                                <th style="text-align: left; padding: 12px 16px; color: var(--text-muted); font-weight: 500; font-size: 12px; text-transform: uppercase; letter-spacing: 1px;">Use Case</th>
+                                <th style="text-align: left; padding: 12px 16px; color: var(--accent-secondary); font-weight: 500; font-size: 12px; text-transform: uppercase; letter-spacing: 1px;">Easy Start</th>
+                                <th style="text-align: left; padding: 12px 16px; color: var(--accent-purple); font-weight: 500; font-size: 12px; text-transform: uppercase; letter-spacing: 1px;">More Control</th>
+                                <th style="text-align: left; padding: 12px 16px; color: var(--text-muted); font-weight: 500; font-size: 12px; text-transform: uppercase; letter-spacing: 1px;">Notes</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <tr style="border-bottom: 1px solid rgba(255, 255, 255, 0.05);">
+                                <td style="padding: 14px 16px;">📍 <strong>Maps</strong></td>
+                                <td style="padding: 14px 16px; color: var(--accent-secondary);">Leaflet</td>
+                                <td style="padding: 14px 16px; color: var(--accent-purple);">Mapbox GL</td>
+                                <td style="padding: 14px 16px; color: var(--text-secondary);">Leaflet is free; Mapbox has 3D</td>
+                            </tr>
+                            <tr style="border-bottom: 1px solid rgba(255, 255, 255, 0.05);">
+                                <td style="padding: 14px 16px;">✨ <strong>Animation</strong></td>
+                                <td style="padding: 14px 16px; color: var(--accent-secondary);">Framer Motion</td>
+                                <td style="padding: 14px 16px; color: var(--accent-purple);">GSAP</td>
+                                <td style="padding: 14px 16px; color: var(--text-secondary);">Framer for React; GSAP for timelines</td>
+                            </tr>
+                            <tr style="border-bottom: 1px solid rgba(255, 255, 255, 0.05);">
+                                <td style="padding: 14px 16px;">📊 <strong>Charts</strong></td>
+                                <td style="padding: 14px 16px; color: var(--accent-secondary);">Recharts</td>
+                                <td style="padding: 14px 16px; color: var(--accent-purple);">D3.js / Visx</td>
+                                <td style="padding: 14px 16px; color: var(--text-secondary);">Recharts is declarative; D3 for custom</td>
+                            </tr>
+                            <tr style="border-bottom: 1px solid rgba(255, 255, 255, 0.05);">
+                                <td style="padding: 14px 16px;">🔗 <strong>Graphs/Networks</strong></td>
+                                <td style="padding: 14px 16px; color: var(--accent-secondary);">React Flow</td>
+                                <td style="padding: 14px 16px; color: var(--accent-purple);">Cytoscape.js</td>
+                                <td style="padding: 14px 16px; color: var(--text-secondary);">Node diagrams, flowcharts, org charts</td>
+                            </tr>
+                            <tr style="border-bottom: 1px solid rgba(255, 255, 255, 0.05);">
+                                <td style="padding: 14px 16px;">🎬 <strong>Video Player</strong></td>
+                                <td style="padding: 14px 16px; color: var(--accent-secondary);">React Player</td>
+                                <td style="padding: 14px 16px; color: var(--accent-purple);">Video.js</td>
+                                <td style="padding: 14px 16px; color: var(--text-secondary);">YouTube, Vimeo, custom sources</td>
+                            </tr>
+                            <tr style="border-bottom: 1px solid rgba(255, 255, 255, 0.05);">
+                                <td style="padding: 14px 16px;">🎨 <strong>Canvas/Drawing</strong></td>
+                                <td style="padding: 14px 16px; color: var(--accent-secondary);">Konva</td>
+                                <td style="padding: 14px 16px; color: var(--accent-purple);">Fabric.js</td>
+                                <td style="padding: 14px 16px; color: var(--text-secondary);">Konva for React; Fabric for manipulation</td>
+                            </tr>
+                            <tr style="border-bottom: 1px solid rgba(255, 255, 255, 0.05);">
+                                <td style="padding: 14px 16px;">🖼️ <strong>Image Editing</strong></td>
+                                <td style="padding: 14px 16px; color: var(--accent-secondary);">React Cropper</td>
+                                <td style="padding: 14px 16px; color: var(--accent-purple);">Pintura</td>
+                                <td style="padding: 14px 16px; color: var(--text-secondary);">Crop, rotate, filters</td>
+                            </tr>
+                            <tr style="border-bottom: 1px solid rgba(255, 255, 255, 0.05);">
+                                <td style="padding: 14px 16px;">📄 <strong>PDF Viewer</strong></td>
+                                <td style="padding: 14px 16px; color: var(--accent-secondary);">react-pdf</td>
+                                <td style="padding: 14px 16px; color: var(--accent-purple);">PDF.js</td>
+                                <td style="padding: 14px 16px; color: var(--text-secondary);">Display, annotate, highlight</td>
+                            </tr>
+                            <tr style="border-bottom: 1px solid rgba(255, 255, 255, 0.05);">
+                                <td style="padding: 14px 16px;">📅 <strong>Calendar</strong></td>
+                                <td style="padding: 14px 16px; color: var(--accent-secondary);">FullCalendar</td>
+                                <td style="padding: 14px 16px; color: var(--accent-purple);">react-big-calendar</td>
+                                <td style="padding: 14px 16px; color: var(--text-secondary);">Events, scheduling, drag-drop</td>
+                            </tr>
+                            <tr style="border-bottom: 1px solid rgba(255, 255, 255, 0.05);">
+                                <td style="padding: 14px 16px;">📝 <strong>Rich Text Editor</strong></td>
+                                <td style="padding: 14px 16px; color: var(--accent-secondary);">Tiptap</td>
+                                <td style="padding: 14px 16px; color: var(--accent-purple);">Slate / ProseMirror</td>
+                                <td style="padding: 14px 16px; color: var(--text-secondary);">WYSIWYG, markdown, collaborative</td>
+                            </tr>
+                            <tr style="border-bottom: 1px solid rgba(255, 255, 255, 0.05);">
+                                <td style="padding: 14px 16px;">🎭 <strong>3D Graphics</strong></td>
+                                <td style="padding: 14px 16px; color: var(--accent-secondary);">React Three Fiber</td>
+                                <td style="padding: 14px 16px; color: var(--accent-purple);">Three.js</td>
+                                <td style="padding: 14px 16px; color: var(--text-secondary);">3D scenes, models, WebGL</td>
+                            </tr>
+                            <tr>
+                                <td style="padding: 14px 16px;">🖱️ <strong>Drag & Drop</strong></td>
+                                <td style="padding: 14px 16px; color: var(--accent-secondary);">dnd-kit</td>
+                                <td style="padding: 14px 16px; color: var(--accent-purple);">react-beautiful-dnd</td>
+                                <td style="padding: 14px 16px; color: var(--text-secondary);">Sortable lists, kanban boards</td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+
+                <div class="highlight-box" style="margin-top: 20px;">
+                    <p>💬 <strong>Ask Cursor:</strong> "I need [use case]. Compare [Easy Start] vs [More Control] for my needs. I'm a designer, so prioritize ease of setup."</p>
+                </div>
+            </div>
+        </div>
+
+        <!-- Slide 7: Plan Mode with Mermaid -->
+        <div class="slide" data-slide="7">
+            <div class="slide-content">
+                <div class="slide-number">06 / 10</div>
+                <h2>Plan Mode + <span style="color: var(--accent-secondary)">Visual Diagrams</span></h2>
+                <p class="subtitle">Agent can now generate and stream Mermaid diagrams directly into your plans. See your architecture before building.</p>
+
+                <div class="two-col" style="margin-top: 28px;">
+                    <div>
+                        <!-- Mermaid Video -->
+                        <div style="border-radius: 16px; overflow: hidden; border: 1px solid rgba(78, 205, 196, 0.3);">
+                            <video autoplay loop muted playsinline style="width: 100%; height: auto; display: block;">
+                                <source src="Images/mermaid.mp4" type="video/mp4">
+                                Your browser does not support the video tag.
+                            </video>
+                        </div>
+
+                        <div style="margin-top: 16px; display: flex; gap: 8px; flex-wrap: wrap;">
+                            <span class="tag">Flowcharts</span>
+                            <span class="tag">Sequence diagrams</span>
+                            <span class="tag">State machines</span>
+                            <span class="tag">ER diagrams</span>
+                        </div>
+                    </div>
+                    <div>
+                        <h4 style="margin-bottom: 16px; color: var(--accent-tertiary);">What's New in Plan Mode</h4>
+
+                        <div class="feature-card" style="margin-bottom: 16px; border-color: rgba(78, 205, 196, 0.3);">
+                            <h3>📊 Inline Mermaid Diagrams</h3>
+                            <p>Visualize architecture, flows, and relationships as the plan develops. Diagrams render in real-time.</p>
+                        </div>
+
+                        <div class="feature-card" style="margin-bottom: 16px; border-color: rgba(255, 230, 109, 0.3);">
+                            <h3>📤 Send To-Dos to New Agents</h3>
+                            <p>Select specific tasks from a plan and send them to separate agents. Perfect for parallel work.</p>
+                        </div>
+
+                        <div class="feature-card" style="border-color: rgba(167, 139, 250, 0.3);">
+                            <h3>💾 Plans Saved as Files</h3>
+                            <p>Agent plans are now saved to disk. Edit them like any file, share with team, version control.</p>
+                        </div>
+
+                        <div class="highlight-box teal" style="margin-top: 16px;">
+                            <p>💡 <strong>Use Plan Mode for:</strong> Complex features, architecture decisions, refactoring strategies—anything you want to visualize before building.</p>
+                        </div>
+
+                        <p style="font-size: 12px; color: var(--text-muted); margin-top: 16px;">New in Cursor 2.2 · <a href="https://forum.cursor.com/t/cursor-2-2-plan-mode-improvements/145827" style="color: var(--accent-secondary);" target="_blank">Learn more</a></p>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Slide 8: Duplicate & Explore -->
+        <div class="slide" data-slide="8">
+            <div class="slide-content">
+                <div class="slide-number">07 / 10</div>
+                <h2>Duplicate & <span style="color: var(--accent-tertiary)">Explore Variations</span></h2>
+                <p class="subtitle">Once you have a working chat, duplicate it to safely explore different directions.</p>
+
+                <div class="two-col" style="margin-top: 28px;">
+                    <div>
+                        <h4 style="margin-bottom: 16px;">The Branching Workflow</h4>
+                        
+                        <div class="feature-card" style="margin-bottom: 16px; border-color: rgba(78, 205, 196, 0.3);">
+                            <h3>1. Prime Your Chat</h3>
+                            <p>Get the AI to understand your project, constraints, and design direction. This "primed" state is valuable.</p>
+                        </div>
+
+                        <div class="feature-card" style="margin-bottom: 16px; border-color: rgba(255, 230, 109, 0.3);">
+                            <h3>2. Duplicate the Tab</h3>
+                            <p>Right-click the chat tab → Duplicate. Now you have two identical starting points.</p>
+                        </div>
+
+                        <div class="feature-card" style="border-color: rgba(167, 139, 250, 0.3);">
+                            <h3>3. Explore Variations</h3>
+                            <p>Tab A: "Make it minimal, single column"<br>Tab B: "Make it bold, card-based grid"</p>
+                        </div>
+                    </div>
+                    <div>
+                        <div style="background: var(--bg-card); border-radius: 16px; padding: 24px; border: 1px solid rgba(255, 255, 255, 0.1);">
+                            <p style="color: var(--text-muted); font-size: 12px; text-transform: uppercase; letter-spacing: 1px; margin-bottom: 16px;">Example: Dashboard Layout</p>
+                            
+                            <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 12px;">
+                                <div style="background: rgba(78, 205, 196, 0.1); border: 1px solid rgba(78, 205, 196, 0.3); border-radius: 8px; padding: 16px; text-align: center;">
+                                    <p style="font-size: 24px; margin-bottom: 8px;">A</p>
+                                    <p style="font-size: 13px; color: var(--text-secondary);">Sidebar nav</p>
+                                    <p style="font-size: 13px; color: var(--text-secondary);">Data tables</p>
+                                </div>
+                                <div style="background: rgba(255, 230, 109, 0.1); border: 1px solid rgba(255, 230, 109, 0.3); border-radius: 8px; padding: 16px; text-align: center;">
+                                    <p style="font-size: 24px; margin-bottom: 8px;">B</p>
+                                    <p style="font-size: 13px; color: var(--text-secondary);">Top nav</p>
+                                    <p style="font-size: 13px; color: var(--text-secondary);">Card grid</p>
+                                </div>
+                            </div>
+                            
+                            <p style="font-size: 13px; color: var(--text-muted); margin-top: 16px; text-align: center;">Same primed context → different explorations</p>
+                        </div>
+
+                        <div class="highlight-box" style="margin-top: 20px;">
+                            <p>🎯 <strong>Best for:</strong> Comparing layouts, testing different component libraries, A/B design variations, exploring "what if" scenarios</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Slide 9: Sharing Reusable Components -->
+        <div class="slide" data-slide="9">
+            <div class="slide-content">
+                <div class="slide-number">08 / 10</div>
+                <h2>Sharing <span style="color: var(--accent-primary)">Reusable Components</span></h2>
+                <p class="subtitle">Build once, use everywhere. Simple ways to share components across projects without complexity.</p>
+
+                <div class="two-col" style="margin-top: 28px;">
+                    <div>
+                        <h4 style="margin-bottom: 16px; color: var(--accent-secondary);">Option 1: Git Repository</h4>
+                        <div class="folder-tree">
+                            <span class="folder">📁 ux-components/</span><br>
+                            &nbsp;&nbsp;├── <span class="folder">📁 Button/</span><br>
+                            &nbsp;&nbsp;│&nbsp;&nbsp;&nbsp;├── <span class="file">Button.tsx</span><br>
+                            &nbsp;&nbsp;│&nbsp;&nbsp;&nbsp;├── <span class="file">Button.css</span><br>
+                            &nbsp;&nbsp;│&nbsp;&nbsp;&nbsp;└── <span class="file">README.md</span><br>
+                            &nbsp;&nbsp;├── <span class="folder">📁 Card/</span><br>
+                            &nbsp;&nbsp;├── <span class="folder">📁 Modal/</span><br>
+                            &nbsp;&nbsp;└── <span class="file">README.md</span>
+                        </div>
+                        <p style="font-size: 13px; color: var(--text-secondary); margin-top: 12px;">Clone once, copy components as needed. Everyone has access via git.</p>
+                    </div>
+                    <div>
+                        <h4 style="margin-bottom: 16px; color: var(--accent-tertiary);">Option 2: Shared Folder</h4>
+                        <div class="feature-card">
+                            <p style="font-size: 14px; color: var(--text-secondary);">Keep a shared Drive/Dropbox folder with your team's components. When you build something reusable, drop it in.</p>
+                        </div>
+
+                        <h4 style="margin-bottom: 16px; margin-top: 24px;">💬 The Prompt That Builds Libraries</h4>
+                        <div class="prompt-box">
+                            <p>"Make this component truly reusable: extract hardcoded values to props, add TypeScript types, create a README with usage examples, and make it work standalone (no project-specific imports)."</p>
+                        </div>
+
+                        <div class="highlight-box" style="margin-top: 16px;">
+                            <p>📋 <strong>Include with each component:</strong> The component file, its styles, a README with copy-paste examples, and any required dependencies listed.</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Slide 10: Quick Reference -->
+        <div class="slide" data-slide="10">
+            <div class="slide-content">
+                <div class="slide-number">09 / 10</div>
+                <h2>Quick <span style="color: var(--accent-secondary)">Reference</span></h2>
+                
+                <div class="feature-grid" style="grid-template-columns: repeat(2, 1fr); margin-top: 24px;">
+                    <div class="feature-card">
+                        <h3>🧠 Three-Phase Strategy</h3>
+                        <p style="margin-top: 8px;">Reasoning model → Fast model → Reasoning model<br><span style="color: var(--text-muted);">Plan → Execute → Validate</span></p>
+                    </div>
+                    <div class="feature-card">
+                        <h3>🔀 Multi-Model Exploration</h3>
+                        <p style="margin-top: 8px;">Open parallel tabs with different models<br><span style="color: var(--text-muted);">Compare outputs, cherry-pick best ideas</span></p>
+                    </div>
+                    <div class="feature-card">
+                        <h3>🛑 Break Loops</h3>
+                        <p style="margin-top: 8px;">"STOP. What have you tried? What's different?"<br><span style="color: var(--text-muted);">Be specific, use @ references</span></p>
+                    </div>
+                    <div class="feature-card">
+                        <h3>📏 Layer Your Rules</h3>
+                        <p style="margin-top: 8px;">Project rules + folder rules + user rules<br><span style="color: var(--text-muted);">Generate from URLs and docs</span></p>
+                    </div>
+                    <div class="feature-card">
+                        <h3>🔍 Discover Libraries</h3>
+                        <p style="margin-top: 8px;">"What are my options for [need]?"<br><span style="color: var(--text-muted);">Ask for comparison, then proof of concept</span></p>
+                    </div>
+                    <div class="feature-card">
+                        <h3>🧹 Prevent Context Rot</h3>
+                        <p style="margin-top: 8px;">"Summarize decisions for a new chat"<br><span style="color: var(--text-muted);">Fresh context + retained knowledge</span></p>
+                    </div>
+                    <div class="feature-card">
+                        <h3>🔀 Duplicate to Explore</h3>
+                        <p style="margin-top: 8px;">Prime once, branch into variations<br><span style="color: var(--text-muted);">Right-click → Duplicate tab</span></p>
+                    </div>
+                    <div class="feature-card">
+                        <h3>♻️ Share Components</h3>
+                        <p style="margin-top: 8px;">Git repo or shared folder<br><span style="color: var(--text-muted);">Include README + examples</span></p>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Slide 11: End -->
+        <div class="slide end-slide" data-slide="11">
+            <div class="floating-shape shape-1"></div>
+            <div class="floating-shape shape-2"></div>
+            <div class="slide-content">
+                <div class="slide-number">10 / 10</div>
+                <h2>Now Go Build Something</h2>
+                <p class="subtitle" style="margin: 0 auto 40px; text-align: center; max-width: 600px;">The best way to learn is by doing. Try one technique today—maybe the three-phase strategy or the duplicate-and-explore workflow.</p>
+
+                <div style="display: flex; justify-content: center; gap: 16px; flex-wrap: wrap; margin-bottom: 32px;">
+                    <span class="tag purple">Plan with reasoning</span>
+                    <span class="tag">Execute with speed</span>
+                    <span class="tag yellow">Validate with fresh eyes</span>
+                </div>
+
+                <div style="display: flex; justify-content: center; gap: 24px; flex-wrap: wrap;">
+                    <div style="background: var(--bg-card); padding: 20px 28px; border-radius: 12px; border: 1px solid rgba(255, 255, 255, 0.05);">
+                        <p style="font-size: 14px;">📚 <strong>Cursor Docs</strong></p>
+                        <p style="font-size: 13px; color: var(--text-muted);">cursor.com/docs</p>
+                    </div>
+                    <div style="background: var(--bg-card); padding: 20px 28px; border-radius: 12px; border: 1px solid rgba(255, 255, 255, 0.05);">
+                        <p style="font-size: 14px;">💬 <strong>Community</strong></p>
+                        <p style="font-size: 13px; color: var(--text-muted);">forum.cursor.com</p>
+                    </div>
+                    <div style="background: var(--bg-card); padding: 20px 28px; border-radius: 12px; border: 1px solid rgba(255, 255, 255, 0.05);">
+                        <p style="font-size: 14px;">🎥 <strong>Tutorials</strong></p>
+                        <p style="font-size: 13px; color: var(--text-muted);">YouTube</p>
+                    </div>
+                </div>
+
+                <p style="color: var(--text-muted); font-size: 13px; margin-top: 40px;">Use <span class="kbd">←</span> <span class="kbd">→</span> arrow keys to navigate</p>
+            </div>
+        </div>
+    </div>
+
+    <!-- Navigation - minimal, bottom right -->
+    <nav class="nav">
+        <button class="nav-btn" id="prevBtn" aria-label="Previous slide">
+            <svg width="24" height="24" fill="none" stroke="currentColor" stroke-width="2">
+                <path d="M15 18l-6-6 6-6"/>
+            </svg>
+        </button>
+        <button class="nav-btn" id="nextBtn" aria-label="Next slide">
+            <svg width="24" height="24" fill="none" stroke="currentColor" stroke-width="2">
+                <path d="M9 18l6-6-6-6"/>
+            </svg>
+        </button>
+    </nav>
+
+    <script>
+        const slides = document.querySelectorAll('.slide');
+        const prevBtn = document.getElementById('prevBtn');
+        const nextBtn = document.getElementById('nextBtn');
+        
+        let currentSlide = 0;
+        const totalSlides = slides.length;
+
+        function showSlide(index) {
+            // Remove all classes first
+            slides.forEach((slide, i) => {
+                slide.classList.remove('active', 'prev');
+                if (i < index) {
+                    slide.classList.add('prev');
+                }
+            });
+            
+            // Show current slide
+            slides[index].classList.add('active');
+            
+            // Update button states
+            prevBtn.disabled = index === 0;
+            nextBtn.disabled = index === totalSlides - 1;
+        }
+
+        function nextSlide() {
+            if (currentSlide < totalSlides - 1) {
+                currentSlide++;
+                showSlide(currentSlide);
+            }
+        }
+
+        function prevSlide() {
+            if (currentSlide > 0) {
+                currentSlide--;
+                showSlide(currentSlide);
+            }
+        }
+
+        prevBtn.addEventListener('click', prevSlide);
+        nextBtn.addEventListener('click', nextSlide);
+
+        document.addEventListener('keydown', (e) => {
+            if (e.key === 'ArrowRight' || e.key === ' ') {
+                e.preventDefault();
+                nextSlide();
+            } else if (e.key === 'ArrowLeft') {
+                e.preventDefault();
+                prevSlide();
+            }
+        });
+
+        // Touch support
+        let touchStartX = 0;
+        document.addEventListener('touchstart', (e) => {
+            touchStartX = e.changedTouches[0].screenX;
+        });
+        
+        document.addEventListener('touchend', (e) => {
+            const touchEndX = e.changedTouches[0].screenX;
+            const diff = touchStartX - touchEndX;
+            
+            if (Math.abs(diff) > 50) {
+                if (diff > 0) {
+                    nextSlide();
+                } else {
+                    prevSlide();
+                }
+            }
+        });
+
+        // Initialize
+        showSlide(0);
+    </script>
+</body>
+</html>
